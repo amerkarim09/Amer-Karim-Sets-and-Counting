@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-sets-counting",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sets and counting: union, intersection, complement, Venn regions and the counting rules, by Amer Karim",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

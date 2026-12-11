@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Sets and Counting</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Sets and Counting</h1>
+  <p>الاتحاد والتقاطع والمتممة، مناطق فِن، وقواعد العد</p>
+</header>
+<main>
+<section>
+  <h2>1) مجموعتين</h2>
+  <div class="grid">
+    <div><label for="A">المجموعة A (عناصر مفصولة بفاصلة)</label><input id="A" value="1, 2, 3, 4"></div>
+    <div><label for="B">المجموعة B</label><input id="B" value="3, 4, 5"></div>
+    <div><label for="U">المجموعة الشاملة U</label><input id="U" value="1, 2, 3, 4, 5, 6"></div>
+  </div>
+  <p class="hint">التكرار بيتشال تلقائيًا، والترتيب مش مهم.</p>
+  <p style="margin-top:12px"><button onclick="runSets()">احسب</button></p>
+  <div id="sout"></div>
+</section>
+
+<section>
+  <h2>2) مناطق فِن من الأحجام</h2>
+  <div class="grid">
+    <div><label for="na">|A|</label><input id="na" value="20"></div>
+    <div><label for="nb">|B|</label><input id="nb" value="15"></div>
+    <div><label for="nu">|A ∪ B|</label><input id="nu" value="30"></div>
+    <div><label for="nall">|U|</label><input id="nall" value="40"></div>
+  </div>
+  <p class="hint">|A ∪ B| = |A| + |B| − |A ∩ B|، والباقي من المجموعة الشاملة هو «لا ده ولا ده».</p>
+  <p style="margin-top:12px"><button onclick="runVenn()">احسب المناطق</button></p>
+  <div id="vout"></div>
+</section>
+
+<section>
+  <h2>3) قواعد العد</h2>
+  <div class="grid">
+    <div><label for="n">عدد عناصر المجموعة n</label><input id="n" value="5"></div>
+    <div><label for="r">حجم المجموعة الجزئية r</label><input id="r" value="2"></div>
+  </div>
+  <p class="hint">عدد المجموعات الجزئية كلها = 2^n، وعدد اللي حجمها r = nCr.</p>
+  <p style="margin-top:12px"><button onclick="runCount()">احسب</button></p>
+  <div id="cout"></div>
+</section>
+<footer>Amer Karim · المجموعات والعد · nCr بدون مضروب كبير</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })['' + c]; }); }
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function show(id, rows) { document.getElementById(id).innerHTML = '<table>' + rows.join('') + '</table>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
+function v(id) { return document.getElementById(id).value; }
+function parse(text) { return String(text).split(/[,\s;]+/).filter(function (s) { return s.length; }); }
+
+function runSets() {
+  try {
+    var A = parse(v('A')), B = parse(v('B')), U = parse(v('U'));
+    show('sout', [
+      row('A ∪ B', Sets.union(A, B).join(', ')),
+      row('A ∩ B', Sets.intersection(A, B).join(', ') || 'فاضية'),
+      row('A − B', Sets.difference(A, B).join(', ') || 'فاضية'),
+      row('A\' (متممة A)', Sets.complement(A, U).join(', ') || 'فاضية'),
+      row('|A ∪ B|', Sets.unionSize(A, B)),
+      row('A ⊂ B؟', Sets.isSubset(A, B) ? 'أيوه' : 'لأ'),
+      row('A و B منفصلتين؟', Sets.isDisjoint(A, B) ? 'أيوه' : 'لأ')
+    ]);
+  } catch (e) { fail('sout', e); }
+}
+
+function runVenn() {
+  try {
+    var r = Sets.vennTwo(v('na'), v('nb'), v('nu'), v('nall'));
+    show('vout', [
+      row('A فقط', r.onlyA),
+      row('B فقط', r.onlyB),
+      row('الاتنين مع بعض', r.both),
+      row('لا ده ولا ده', r.neither)
+    ]);
+  } catch (e) { fail('vout', e); }
+}
+
+function runCount() {
+  try {
+    show('cout', [
+      row('عدد المجموعات الجزئية', Sets.powerSetSize(v('n'))),
+      row('عدد اللي حجمها ' + v('r'), Sets.subsetsOfSize(v('n'), v('r')))
+    ]);
+  } catch (e) { fail('cout', e); }
+}
+</script>
+</html>
